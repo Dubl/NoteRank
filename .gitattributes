@@ -1,0 +1,9 @@
+# Preserve exact study file hashes on all platforms.
+* -text
+*.png binary
+*.jpg binary
+*.gif binary
+*.npz binary
+*.zip binary
+*.pdf binary
+*.bin binary

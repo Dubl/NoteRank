@@ -1,0 +1,68 @@
+# Reproduce the research
+
+Use the environment in the [README](README.md). The synthetic check needs no case material. The frozen CLI and historical scripts require separately obtained artifacts. Never place an unreviewed archive in this checkout.
+
+## Original primary replay
+
+The two original manifests identify exact archive paths by SHA-256. With authorized access to the original research tree, supply its root directory and a new external destination. The staging script verifies every input and builds a working copy. The scripts below run inside that private copy. Keep the virtual environment active.
+
+```sh
+python stage_replay.py /path/to/original-tree /path/to/new-private-replay
+cd /path/to/new-private-replay
+sha256sum -c SHA256SUMS
+python primary_audit.py
+python primary/selftest.py
+python replay.py
+python legacy/study/audit/verify.py
+python margins.py
+```
+
+The standard-library audit checks 36 metric sets from 5,994 rows, gallery ranks and the 151 baseline matches against older records. The image replay scores all ten historical comparisons and 63 page-level checks. On our Linux environment all ranks matched and score differences were below 0.000001. Two of 7,168 note coordinates exceeded the 0.000001 component limit. The maximum absolute difference was approximately 0.00000287. Run `python replay.py --strict` to fail on that discrepancy and `python primary_trace.py` after the audit for intermediate checksums. The earlier verifier recomputed all 729 sensitivity ranks.
+
+Use `python primary/primary.py primary/tests/lines` for the archived synthetic scoring fixture, or `python compare.py FOLDER_A FOLDER_B` to compare trusted local grayscale line images, sorted by filename. The archived engine/compare.py CLI tries to use both primary and augmented weights.
+
+## IAM recomputation
+
+Obtain authorized copies matching [input hashes](primary/engine/hashes.txt). The [source manifest](primary/engine/sources.txt) describes the particular forms metadata and Parquet layout used. Check the [terms](RIGHTS.md) first. Do not assume an arbitrary packaging of IAM lines has the same contents or order.
+
+Run from the staged private replay directory on Linux. Allow ample disk and memory for patch caches. Each run expects a new output directory.
+
+```sh
+python iam_replay.py /path/to/authorized-inputs
+python margins.py --matrix work/iam/scores.npz
+python iam_replay.py /path/to/authorized-inputs --refit
+```
+
+The first command runs patches, contours, vectors, test and verify_iam with frozen weights. It creates a 151 × 657 score matrix and a zero-based true-column array for the margin analysis. The refit path also runs local.py and choose.py on a separate copy. Compare choice.json, development.csv and results.csv to the originals. Numerical environments can affect a refit. No fresh raw IAM run was performed when preparing this source release.
+
+## December 27 supplement
+
+From the public repository root, Python 3.12 can verify the 119 mapped source and configuration entries without research data. The [source map](manifests/supplement-sources.txt) resolves duplicate scripts to identical copies in this repository. The [manifest](manifests/supplement.sha256) records all 318 original file hashes. The other 199 entries remain outside the public tree.
+
+```sh
+python audit.py --sources-only
+sha256sum -c SHA256SUMS
+```
+
+With separately authorized access to the original supplement ZIP, run the following from the same directory. The first command needs only the standard library. The last also rebuilds both matrices from pooled descriptors. The wrapper checks the ZIP digest, restores the exact directory layout with public code in a temporary private copy, then runs the recorded margin, study and historical rank checks.
+
+```sh
+archive=/absolute/path/to/NoteRank-Research-Supplement.zip
+python audit.py --zip "$archive"
+python -m pip install -r supplement/metadata/replay-pins.txt
+python audit.py --zip "$archive" --checkpoint
+```
+
+Expected ZIP SHA-256 is `1817fc393a008b9885bafcc697bc5fd9ddd6dc2cfae9bccc8365c33c57dc4387`. Add `--stage /new/private/directory` to retain the reconstructed tree outside Git. Read its RIGHTS.md before using data. In that directory, `python audit.py` runs the archived matrix audit and `python audit.py --rows-only` checks the saved score triples alone. Run `bash reproduce.sh /absolute/path/to/inputs frozen` or use `refit` in place of `frozen` for the full archived sequence. Both modes of that historical script expect private model files. Historical image replay additionally requires authorized NR-Parity images.
+
+### Independent inputs without the supplement ZIP
+
+With the pinned packages above and authorized [three matching inputs](supplement/study/hashes.txt), run `python refit.py /path/to/inputs /new/private/output` on Linux. This runs feature extraction, development selection, both fits, stress and removal tests, calibration, direct checks and matrix export. It stops if selection changes and reports any frozen-file discrepancies. Review those before using results. The script requires disk space for caches and creates symlinks to inputs. Historical comparisons require separate evidence.
+
+For each writer, take the lexically first form as reference and last as query if available. Order repeat writers by SHA-256 of the UTF-8 string `NR-normalize-1/` followed by writer ID. The first 150 develop the method and the final 151 evaluate it. Development folds use index modulo five. Patch sampling uses seed 8664, clustering 712, bootstrap 126 and reference permutation 271828. See the [plan](supplement/study/plan.md) and [implementation](supplement/study).
+
+### What was reproduced
+
+The supplying team reconstructed matrices after original caches were lost. Each genuine score and the best two other scores matched archived records exactly. Other cells have no retained original for comparison. The team reported reproducing both fits and 12 benchmark CSVs byte for byte on their machine.
+
+In this repository's Linux replay (Python 3.12.3 versus the recorded 3.12.16), the supplied matrices matched all archived triples exactly. Recomputing from the checkpoint changed some low bits, with maximum absolute errors under 1.79 × 10⁻⁷ across 99,207 cells per model. Both passed the 10⁻⁶ tolerance. Truth mapping, leaders, trials, summaries, intervals, gap sweep and distance checks matched byte for byte. We did not repeat the pixel-level IAM refit or perform external blinded validation.
