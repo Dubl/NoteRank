@@ -4,7 +4,9 @@ For a quick two-page comparison, see the [main README](../README.md). The follow
 
 ## Build the two scoring files
 
-From the **repository root**, activate the environment from the [setup instructions](../README.md#run-it-on-your-computer). Obtain authorized copies of `forms.txt` and the two Parquet shards listed in [the input manifest](supplement/study/hashes.txt). Check the [source locations](supplement/study/sources.txt) and [usage terms](../RIGHTS.md). Use a new output directory outside the checkout with space for feature caches.
+The [bundled parameters](../noterank/model) are ready for comparison. Follow this section only to reproduce training or check a separate fit.
+
+From the **repository root**, activate the environment from the [setup instructions](../README.md#compare-two-samples-locally). Obtain authorized copies of `forms.txt` and the two Parquet shards listed in [the input manifest](supplement/study/hashes.txt). Check the [source locations](supplement/study/sources.txt) and [usage terms](../RIGHTS.md). Use a new output directory outside the checkout with space for feature caches.
 
 ```sh
 python -m pip install -r research/supplement/metadata/replay-pins.txt

@@ -1,5 +1,6 @@
 """Fail closed if an unreviewed file type appears in source or Git history."""
 from pathlib import Path
+import hashlib
 import subprocess
 import re
 import sys
@@ -11,7 +12,18 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
+# Allow only the two exact files reviewed against the original study hashes.
+MODELS = {
+    "noterank/model/vocab.npz": "4af813f292c45885fcd8017c458d131421b101aa11f43d48067755ce3bf2138b",
+    "noterank/model/metric.npz": "d3bfe99ef2bc8ea77c4fe576318e55b2625e99ab207bdcf955b0e7af209b4b20",
+}
+
+
 def inspect(name, content):
+    if name in MODELS:
+        if hashlib.sha256(content).hexdigest() != MODELS[name]:
+            raise ValueError(f"Unexpected model contents: {name}")
+        return
     path=Path(name)
     if name.removeprefix("research/") not in {"supplement/reproduce.sh","supplement/metadata/replay-pins.txt",
                     "manifests/supplement-sources.txt"} and path.name not in {"LICENSE",".gitattributes",".gitignore","SHA256SUMS",

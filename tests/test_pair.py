@@ -35,6 +35,13 @@ class PairTest(unittest.TestCase):
         np.savez(self.root / "vocab.npz", mu=np.zeros(128), P=np.eye(128, 64),
                  C=rng.random((96, 64)))
 
+    def test_bundled_model(self):
+        directory = Path(__file__).resolve().parents[1] / "noterank" / "model"
+        default = compare(self.a, self.b)
+        explicit = compare(self.a, self.b, model=directory)
+        self.assertAlmostEqual(default.similarity, explicit.similarity, places=6)
+        self.assertAlmostEqual(compare(self.a, self.a).similarity, 1, places=6)
+
     def test_primary(self):
         ab = compare(self.a, self.b, model=self.root)
         ba = compare(self.b, self.a, model=self.root)
@@ -43,7 +50,7 @@ class PairTest(unittest.TestCase):
         self.assertAlmostEqual(compare(self.a, self.folder, model=self.root).similarity, 1, places=6)
 
     def test_cli(self):
-        for mode, name in [(["--model", str(self.root)], "two_view_50"),
+        for mode, name in [([], "two_view_50"), (["--model", str(self.root)], "two_view_50"),
                            (["--contours"], "contours-only")]:
             data = subprocess.check_output([sys.executable, "-m", "noterank",
                                             self.a, self.b, *mode])

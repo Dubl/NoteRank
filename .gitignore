@@ -34,3 +34,6 @@ forms.txt
 *.JPG
 *.PNG
 *.egg-info/
+# Only the two hash-pinned primary model files are distributed.
+!/noterank/model/vocab.npz
+!/noterank/model/metric.npz

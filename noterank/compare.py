@@ -19,9 +19,9 @@ class Comparison:
         return 0.5 * self.contour + 0.5 * self.local
 
 
-def compare(first, second, *, model):
+def compare(first, second, *, model=None):
     """Compare files or folders with the primary two-branch model."""
-    directory = Path(model)
+    directory = Path(__file__).resolve().parent / "model" if model is None else Path(model)
     vocab = _load(directory / "vocab.npz", {"mu": (128,), "P": (128, 64), "C": (96, 64)})
     metric = _load(directory / "metric.npz", {"muB": (1024,), "B": (1024, 1024), "muL": (6144,)})
     a, b = (_features(read_sample(path), vocab, metric) for path in (first, second))
