@@ -1,6 +1,31 @@
 # Reproduce the research
 
-Use the environment in the [README](README.md). The synthetic check needs no case material. The frozen CLI and historical scripts require separately obtained artifacts. Never place an unreviewed archive in this checkout.
+For a quick two-page comparison, see the [main README](../README.md). The following instructions use Python 3.12 on Linux. Keep private material outside the repository.
+
+## Build the two scoring files
+
+From the **repository root**, activate the environment from the [setup instructions](../README.md#run-it-on-your-computer). Obtain authorized copies of `forms.txt` and the two Parquet shards listed in [the input manifest](supplement/study/hashes.txt). Check the [source locations](supplement/study/sources.txt) and [usage terms](../RIGHTS.md). Use a new output directory outside the checkout with space for feature caches.
+
+```sh
+python -m pip install -r research/supplement/metadata/replay-pins.txt
+python research/refit.py /path/to/iam /path/to/new-model --primary-only
+python -m noterank first.png second.jpg --model /path/to/new-model
+```
+
+The refit checks the input hashes, extracts contours and patches, learns a vocabulary and fits the metric. It stops if model selection changes. Compare the reported hashes for `vocab.npz` and `metric.npz` to [the frozen hashes](supplement/study/frozen.sha256) before claiming exact reproduction. Small numerical differences can arise across systems. Only those two files are needed for pair scoring. If you already have the authorized supplement, its `study/` folder contains both.
+
+## Check the implementation without research data
+
+From the repository root, with the packages above installed, run the following. The synthetic check fits a temporary model on artificial strokes and compares the new package to the original implementation. This checks execution and numerical agreement. It measures no writer-identification accuracy.
+
+```sh
+python -m unittest discover -s tests
+python research/synthetic_check.py
+python research/audit.py --sources-only
+sha256sum -c SHA256SUMS
+```
+
+Start the original replay and December supplement commands in `research/`. The IAM recomputation section uses the private copy created by the original replay.
 
 ## Original primary replay
 
@@ -23,7 +48,7 @@ Use `python primary/primary.py primary/tests/lines` for the archived synthetic s
 
 ## IAM recomputation
 
-Obtain authorized copies matching [input hashes](primary/engine/hashes.txt). The [source manifest](primary/engine/sources.txt) describes the particular forms metadata and Parquet layout used. Check the [terms](RIGHTS.md) first. Do not assume an arbitrary packaging of IAM lines has the same contents or order.
+Obtain authorized copies matching [input hashes](primary/engine/hashes.txt). The [source manifest](primary/engine/sources.txt) describes the particular forms metadata and Parquet layout used. Check the [terms](../RIGHTS.md) first. Do not assume an arbitrary packaging of IAM lines has the same contents or order.
 
 Run from the staged private replay directory on Linux. Allow ample disk and memory for patch caches. Each run expects a new output directory.
 
@@ -37,11 +62,10 @@ The first command runs patches, contours, vectors, test and verify_iam with froz
 
 ## December 27 supplement
 
-From the public repository root, Python 3.12 can verify the 119 mapped source and configuration entries without research data. The [source map](manifests/supplement-sources.txt) resolves duplicate scripts to identical copies in this repository. The [manifest](manifests/supplement.sha256) records all 318 original file hashes. The other 199 entries remain outside the public tree.
+From the research directory, Python 3.12 can verify the 119 mapped source and configuration entries without research data. The [source map](manifests/supplement-sources.txt) resolves duplicate scripts to identical copies in this repository. The [manifest](manifests/supplement.sha256) records all 318 original file hashes. The other 199 entries remain outside the public tree.
 
 ```sh
 python audit.py --sources-only
-sha256sum -c SHA256SUMS
 ```
 
 With separately authorized access to the original supplement ZIP, run the following from the same directory. The first command needs only the standard library. The last also rebuilds both matrices from pooled descriptors. The wrapper checks the ZIP digest, restores the exact directory layout with public code in a temporary private copy, then runs the recorded margin, study and historical rank checks.
@@ -57,7 +81,7 @@ Expected ZIP SHA-256 is `1817fc393a008b9885bafcc697bc5fd9ddd6dc2cfae9bccc8365c33
 
 ### Independent inputs without the supplement ZIP
 
-With the pinned packages above and authorized [three matching inputs](supplement/study/hashes.txt), run `python refit.py /path/to/inputs /new/private/output` on Linux. This runs feature extraction, development selection, both fits, stress and removal tests, calibration, direct checks and matrix export. It stops if selection changes and reports any frozen-file discrepancies. Review those before using results. The script requires disk space for caches and creates symlinks to inputs. Historical comparisons require separate evidence.
+With the pinned packages above and [three authorized matching inputs](supplement/study/hashes.txt), run `python refit.py /path/to/inputs /new/private/output` on Linux. This runs feature extraction, development selection, both fits, stress and removal tests, calibration, direct checks and matrix export. It stops if selection changes and reports any frozen-file discrepancies. Review those before using results. The script requires disk space for caches and creates symlinks to inputs. Historical comparisons require separate evidence.
 
 For each writer, take the lexically first form as reference and last as query if available. Order repeat writers by SHA-256 of the UTF-8 string `NR-normalize-1/` followed by writer ID. The first 150 develop the method and the final 151 evaluate it. Development folds use index modulo five. Patch sampling uses seed 8664, clustering 712, bootstrap 126 and reference permutation 271828. See the [plan](supplement/study/plan.md) and [implementation](supplement/study).
 

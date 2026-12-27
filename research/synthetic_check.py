@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "primary/engine"))
 
 import cv2 as cv
 import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import noterank
 import choose
 import compare
 import local
@@ -50,6 +52,14 @@ def main():
         for branch in [a[:, :1024], a[:, 1024:]]:
             np.testing.assert_allclose(np.sum(branch**2, axis=1), .5, atol=1e-6)
         np.testing.assert_allclose(b @ a.T, choose.sims(refs, probes, model)["two_view_50"], atol=1e-6)
+        # Compare the public API with the historical engine on the same pixels.
+        files = [compare.ROOT / name for name in ("a.png", "b.png")]
+        for path, page in zip(files, (gallery[0], strokes(1, 1))):
+            if not cv.imwrite(str(path), page[0]):
+                raise RuntimeError("Failed to write temporary fixture")
+        pair = noterank.compare(*files, model=compare.ROOT)
+        np.testing.assert_allclose(pair.similarity, a[0] @ b[1], atol=1e-6)
+        print("PASS public pair scorer and archived engine agree")
         print("PASS synthetic extraction, vocabulary, metric fit, branch weights and similarity")
 
 

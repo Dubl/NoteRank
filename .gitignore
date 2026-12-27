@@ -27,3 +27,10 @@ private*/
 *.tiff
 *.mp4
 forms.txt
+*.bmp
+*.webp
+*.tif
+*.JPEG
+*.JPG
+*.PNG
+*.egg-info/

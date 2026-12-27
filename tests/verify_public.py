@@ -4,7 +4,7 @@ import subprocess
 import re
 import sys
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 
 
 def git(*args):
@@ -13,7 +13,7 @@ def git(*args):
 
 def inspect(name, content):
     path=Path(name)
-    if name not in {"supplement/reproduce.sh","supplement/metadata/replay-pins.txt",
+    if name.removeprefix("research/") not in {"supplement/reproduce.sh","supplement/metadata/replay-pins.txt",
                     "manifests/supplement-sources.txt"} and path.name not in {"LICENSE",".gitattributes",".gitignore","SHA256SUMS",
                          "requirements.txt","sources.txt","hashes.txt"} and path.suffix not in {
                              ".py",".js",".md",".sha256"}:

@@ -17,12 +17,12 @@ def entries(path):
 
 def stage(artifacts, output):
     output = output.resolve()
-    if output.is_relative_to(ROOT) or output.exists():
+    if output.is_relative_to(ROOT.parent) or output.exists():
         raise ValueError("Choose a new directory outside the source repository")
     sources = {}
     for manifest, root in [("original-artifacts", artifacts.resolve()), ("original-code", ROOT)]:
         for expected, name in entries(ROOT / "manifests" / (manifest + ".sha256")):
-            path = root / name
+            path = (ROOT.parent if root == ROOT and name in {"LICENSE", ".gitattributes"} else root) / name
             if path.resolve() != path or not path.is_file():
                 raise ValueError(f"Missing regular file {name}")
             with path.open("rb") as f:

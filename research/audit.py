@@ -122,7 +122,7 @@ def main():
         return
     if args.stage:
         folder = args.stage.resolve()
-        require(not folder.is_relative_to(ROOT), "keep private data outside this checkout")
+        require(not folder.is_relative_to(ROOT.parent), "keep private data outside this checkout")
         folder.mkdir(mode=0o700)
         stage(folder, args.zip, hashes, paths)
         replay(folder, args.checkpoint)
