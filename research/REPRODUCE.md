@@ -14,7 +14,7 @@ python research/refit.py /path/to/iam /path/to/new-model --primary-only
 python -m noterank first.png second.jpg --model /path/to/new-model
 ```
 
-The refit checks the input hashes, extracts contours and patches, learns a vocabulary and fits the metric. It stops if model selection changes. Compare the reported hashes for `vocab.npz` and `metric.npz` to [the frozen hashes](supplement/study/frozen.sha256) before claiming exact reproduction. Small numerical differences can arise across systems. Only those two files are needed for pair scoring. If you already have the authorized supplement, its `study/` folder contains both.
+The refit checks the input hashes, extracts contours and patches, learns a vocabulary and fits the metric. It stops if model selection changes. Compare the reported hashes for `vocab.npz` and `metric.npz` to [the frozen hashes](supplement/study/frozen.sha256) before claiming exact reproduction. Small numerical differences can arise across systems. Only those two files are needed for pair scoring. If you have the authorized supplement, its `study/` folder contains both.
 
 ## Check the implementation without research data
 
@@ -27,11 +27,11 @@ python research/audit.py --sources-only
 sha256sum -c SHA256SUMS
 ```
 
-Start the original replay and December supplement commands in `research/`. The IAM recomputation section uses the private copy created by the original replay.
+Start the primary replay and December supplement commands in `research/`. The IAM recomputation section uses the private copy created by the primary replay.
 
-## Original primary replay
+## Primary replay
 
-The two original manifests identify exact archive paths by SHA-256. With authorized access to the original research tree, supply its root directory and a new external destination. The staging script verifies every input and builds a working copy. The scripts below run inside that private copy. Keep the virtual environment active.
+With authorized access to the complete research tree and its pinned SHA-256 manifest, supply its root directory and a new external destination. The staging script verifies every input and builds a working copy. The scripts below run inside that private copy. Keep the virtual environment active.
 
 ```sh
 python stage_replay.py /path/to/original-tree /path/to/new-private-replay
@@ -40,13 +40,12 @@ sha256sum -c SHA256SUMS
 python primary_audit.py
 python primary/selftest.py
 python replay.py
-python legacy/study/audit/verify.py
 python margins.py
 ```
 
-The standard-library audit checks 36 metric sets from 5,994 rows, gallery ranks and the 151 baseline matches against older records. The image replay scores all ten historical comparisons and 63 page-level checks. On our Linux environment all ranks matched and score differences were below 0.000001. Two of 7,168 note coordinates exceeded the 0.000001 component limit. The maximum absolute difference was approximately 0.00000287. Run `python replay.py --strict` to fail on that discrepancy and `python primary_trace.py` after the audit for intermediate checksums. The earlier verifier recomputed all 729 sensitivity ranks.
+The staged copy uses the checksum-pinned audit supplied with the private tree. To run the repository’s [primary audit](primary_audit.py) separately, copy it alongside the staged `primary/` directory as `current_check.py` and run `python current_check.py`. The standard-library audit checks 36 metric sets from 5,994 rows and the gallery ranks. The image replay scores all ten historical comparisons and 63 page-level checks. On our Linux environment all ranks matched and score differences were below 0.000001. Two of 7,168 note coordinates exceeded the 0.000001 component limit. The maximum absolute difference was approximately 0.00000287. Run `python replay.py --strict` to fail on that discrepancy and `python primary_trace.py` after the audit for intermediate checksums.
 
-Use `python primary/primary.py primary/tests/lines` for the archived synthetic scoring fixture, or `python compare.py FOLDER_A FOLDER_B` to compare trusted local grayscale line images, sorted by filename. The archived engine/compare.py CLI tries to use both primary and augmented weights.
+Use `python primary/primary.py primary/tests/lines` for the archived synthetic scoring fixture, or `python compare.py FOLDER_A FOLDER_B` to compare trusted local grayscale line images, sorted by filename.
 
 ## IAM recomputation
 
@@ -64,11 +63,7 @@ The first command runs patches, contours, vectors, test and verify_iam with froz
 
 ## December 27 supplement
 
-From the research directory, Python 3.12 can verify the 119 mapped source and configuration entries without research data. The [source map](manifests/supplement-sources.txt) resolves duplicate scripts to identical copies in this repository. The [manifest](manifests/supplement.sha256) records all 318 original file hashes. The other 199 entries remain outside the public tree.
-
-```sh
-python audit.py --sources-only
-```
+From the research directory, run `python audit.py --sources-only` to verify the [supplement source manifest](manifests/supplement.sha256). The pinned ZIP supplies the full manifest for private replay.
 
 With separately authorized access to the original supplement ZIP, run the following from the same directory. The first command needs only the standard library. The last also rebuilds both matrices from pooled descriptors. The wrapper checks the ZIP digest, restores the exact directory layout with public code in a temporary private copy, then runs the recorded margin, study and historical rank checks.
 
@@ -85,9 +80,20 @@ Expected ZIP SHA-256 is `1817fc393a008b9885bafcc697bc5fd9ddd6dc2cfae9bccc8365c33
 
 With the pinned packages above and [three authorized matching inputs](supplement/study/hashes.txt), run `python refit.py /path/to/inputs /new/private/output` on Linux. This runs feature extraction, development selection, both fits, stress and removal tests, calibration, direct checks and matrix export. It stops if selection changes and reports any frozen-file discrepancies. Review those before using results. The script requires disk space for caches and creates symlinks to inputs. Historical comparisons require separate evidence.
 
-For each writer, take the lexically first form as reference and last as query if available. Order repeat writers by SHA-256 of the UTF-8 string `NR-normalize-1/` followed by writer ID. The first 150 develop the method and the final 151 evaluate it. Development folds use index modulo five. Patch sampling uses seed 8664, clustering 712, bootstrap 126 and reference permutation 271828. See the [plan](supplement/study/plan.md) and [implementation](supplement/study).
+For each writer, take the lexically first form as reference and last as query if available. Order repeat writers by SHA-256 of the UTF-8 string `NR-normalize-1/` followed by writer ID. The first 150 develop the method and the final 151 evaluate it. Development folds use index modulo five. Patch sampling uses seed 8664, clustering 712, bootstrap 126 and reference permutation 271828. See the [selection code](supplement/study/choose.py).
 
-### What was reproduced
+## Check the similarity lead
+
+Run from the repository root with the authorized research supplement. The replay checks the archive digest before extracting files to a new private folder. The lead calculation reads the full-precision historical scores, reference assignments and primary similarity matrix from that folder.
+
+```sh
+python research/audit.py --zip /path/to/NoteRank-Research-Supplement.zip --stage /new/private/run
+python research/similarity_lead.py /new/private/run
+```
+
+Expect 143 correct winners overall, 88 correct winners in the 88 qualifying searches, and one qualifying search with the correct writer absent. See [validation](EXPERIMENTS.md) for interpretation.
+
+## What was reproduced
 
 The supplying team reconstructed matrices after original caches were lost. Each genuine score and the best two other scores matched archived records exactly. Other cells have no retained original for comparison. The team reported reproducing both fits and 12 benchmark CSVs byte for byte on their machine.
 

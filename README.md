@@ -2,6 +2,8 @@
 
 **Compare two handwriting samples.** NoteRank looks at how ink outlines bend and how small stroke details repeat across a page. It gives each of those two comparisons equal weight. A higher score means the samples look more alike. It cannot establish who wrote them.
 
+[**Read the algorithm and the math**](ALGORITHM.md) · [Validation results](research/EXPERIMENTS.md)
+
 ## Compare two samples locally
 
 The [trained model](noterank/model) comes with the repository. You need two images and Python 3.12. These Linux commands install the dependencies and run the full comparison. Replace the last two filenames with your own.
@@ -48,6 +50,6 @@ To reuse the scorer, copy [noterank/](noterank) including its model directory, [
 ## Where to read next
 
 - **Algorithm** · Start at [compare.py](noterank/compare.py), then follow [image preparation](noterank/images.py), [contours](noterank/contours.py) and [local patches](noterank/patches.py).
-- **Evidence** · [What worked, what failed and how the 143/151 result was measured](research/EXPERIMENTS.md). That result came from searches with the true writer in the gallery. It does not measure the accuracy of deciding whether two arbitrary pages share a writer.
-- **Research archive** · [Why the other files exist](research/README.md) and [how to reproduce the study](research/REPRODUCE.md).
+- **Evidence** · [How the 143/151 result was measured](research/EXPERIMENTS.md). That result came from searches with the true writer in the gallery. It does not measure the accuracy of deciding whether two arbitrary pages share a writer.
+- **Research** · [Training and validation files](research/README.md) and [how to reproduce the study](research/REPRODUCE.md).
 - **Tests** · Run `python -m unittest discover -s tests` for local checks with generated examples.

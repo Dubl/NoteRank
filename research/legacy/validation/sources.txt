@@ -1,6 +1,0 @@
-- https://raw.githubusercontent.com/karashily/WriterRecognition/HEAD/forms.txt
-- https://huggingface.co/datasets/Adarsh203/IAM_line_with_writer/resolve/main/data/train-00000-of-00002.parquet
-- https://huggingface.co/datasets/Adarsh203/IAM_line_with_writer/resolve/main/data/train-00001-of-00002.parquet
-https://huggingface.co/datasets/Teklia/IAM-line/resolve/main/data/train.parquet  save as text-train.parquet
-https://huggingface.co/datasets/Teklia/IAM-line/resolve/main/data/test.parquet  save as text-test.parquet
-https://huggingface.co/datasets/Teklia/IAM-line/resolve/main/data/validation.parquet  save as text-validation.parquet

@@ -42,22 +42,6 @@ def reference():
         return read("note", 7168), read("iam", 657)
 
 
-def bootstrap_interval(changes):
-    # Exact distribution of the mean of n draws from the observed -1,0,+1 outcomes.
-    n = len(changes)
-    counts = [changes.count(i) for i in (-1,0,1)]
-    weights = [1]
-    for _ in range(n):
-        updated = [0]*(len(weights)+2)
-        for i,w in enumerate(weights):
-            for j,c in enumerate(counts):
-                updated[i+j] += c*w
-        weights = updated
-    from itertools import accumulate
-    cumulative = list(accumulate(weights))
-    return [(next(i for i,w in enumerate(cumulative) if 40*w>=q*n**n)-n)/n for q in (1,39)]
-
-
 def audit():
     verify()
     for line in (BASE/"evidence/inputs.sha256").read_text().splitlines():
@@ -116,26 +100,6 @@ def audit():
         for name,value in zip(list(r)[2:],metrics,strict=True):
             check(abs(value-float(r[name]))<1e-12,(name,value,r))
     print("PASS",sum(map(len,groups.values())),"records, 36 metric sets")
-    for r in rows("effects"):
-        mode = r["condition"]
-        old,new = groups[mode,"original"],groups[mode,model]
-        check(old.keys()==new.keys(),mode)
-        by_writer = defaultdict(list)
-        for key in old:
-            by_writer[key[1]].append((new[key][0]==1)-(old[key][0]==1))
-        changes = sum(by_writer.values(),[])
-        wins,losses = changes.count(1),changes.count(-1)
-        check((wins,losses,len(by_writer))==tuple(int(r[k]) for k in ("page_gains","page_losses","writers")),mode)
-        check(abs(mean(map(mean,by_writer.values()))-float(r["mean_gain"]))<1e-12,mode)
-        if mode!="middle":
-            check(len(changes)==len(by_writer)==151,mode)
-            lo,hi = bootstrap_interval(changes)
-            print("Exact bootstrap %", round(100*lo,2),round(100*hi,2))
-            n = wins+losses
-            p = 2*sum(math.comb(n,j) for j in range(min(wins,losses)+1))/2**n
-            check(math.isclose(p,float(r["exact_p"]),rel_tol=1e-10),mode)
-        print(mode, "correct before/after",*[sum(v[0]==1 for v in g.values()) for g in (old,new)],
-              "gains/losses",wins,losses)
     for key in ("right","writing exercise"):
         g = groups["standard",model].values()
         print(key, "of",len(g),"at or above score, genuine",sum(a>=hist[key] for _,a,b in g),
@@ -151,16 +115,6 @@ def audit():
         check(sum(b>t for _,a,b in g)==int(r["absent_accepted"]),r)
         check(sum(a>=b and a>t for _,a,b in g)==int(r["present_correct_accepted"]),r)
         check(sum(a<b and b>t for _,a,b in g)==int(r["present_incorrect_accepted"]),r)
-    with (ROOT/"legacy/thresholds/searches.csv").open() as f:
-        archive = list(csv.DictReader(f))
-    matched = set()
-    for rank,a,b in groups["standard","original"].values():
-        hits = [r["query_index"] for r in archive if int(r["rank"])==rank and
-                abs(1-float(r["true_distance"])**2-a)<1e-10 and abs(1-float(r["closest_wrong"])**2-b)<1e-10]
-        if len(hits)==1:
-            matched.update(hits)
-    print("Previous archive baseline matches",len(matched),"/151")
-    check(len(matched)==151,"Baseline discrepancies")
 
 
 if __name__=="__main__":

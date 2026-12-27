@@ -32,24 +32,26 @@ def sources():
         sha, name = line.split("  ", 1)
         require(not Path(name).is_absolute() and ".." not in Path(name).parts, name)
         hashes[name] = sha
-    paths = {}
-    for line in (ROOT / "manifests/supplement-sources.txt").read_text().splitlines():
-        name, local = line.split("\t")
-        path = (ROOT / local).resolve()
-        require(path.is_relative_to(ROOT) and digest(path) == hashes[name], name)
-        paths[name] = path
-    require(len(hashes) == 318 and len(paths) == 119, "incomplete manifest")
-    require(all(n in paths for n in hashes if n.endswith((".py", ".js", ".sh"))),
-            "missing code")
-    print("PASS 119 public source and configuration entries", flush=True)
+    require(len(hashes) == 37, "incomplete source manifest")
+    paths = {name: ROOT / "supplement" / name for name in hashes}
+    for name, path in paths.items():
+        require(path.resolve() == path and digest(path) == hashes[name], name)
+    print(f"PASS {len(paths)} source and configuration entries", flush=True)
     return hashes, paths
 
 
 def stage(folder, archive, hashes, paths):
     require(digest(archive) == ZIP_SHA, "unexpected supplement ZIP digest")
     with zipfile.ZipFile(archive) as z:
-        require(z.read("SHA256SUMS") == MANIFEST.read_bytes(), "manifest mismatch")
-        for name, sha in hashes.items():
+        # The pinned ZIP supplies its complete manifest and private inputs.
+        manifest = z.read("SHA256SUMS")
+        full = {}
+        for line in manifest.decode().splitlines():
+            sha, name = line.split("  ", 1)
+            require(not Path(name).is_absolute() and ".." not in Path(name).parts, name)
+            full[name] = sha
+        require(len(full) == 318 and hashes.items() <= full.items(), "manifest mismatch")
+        for name, sha in full.items():
             target = folder / name
             target.parent.mkdir(parents=True, exist_ok=True)
             if name in paths:
@@ -58,7 +60,7 @@ def stage(folder, archive, hashes, paths):
                 with z.open(name) as src, target.open("xb") as out:
                     shutil.copyfileobj(src, out)
             require(digest(target) == sha, name)
-    shutil.copyfile(MANIFEST, folder / "SHA256SUMS")
+    (folder / "SHA256SUMS").write_bytes(manifest)
     print("PASS 318 staged files", flush=True)
 
 
